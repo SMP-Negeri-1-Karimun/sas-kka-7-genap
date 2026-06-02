@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Sumatif - Koding & Kecerdasan Artifisial</title>
+    <!-- Tailwind CSS untuk Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel untuk JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Pencegahan Seleksi Teks & Interaksi Standar Browser */
+        body {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        /* Mencegah halaman diprint (Anti Print PDF) */
+        @media print {
+            html, body { display: none; }
+        }
+        .nav-btn { transition: all 0.2s ease-in-out; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen text-gray-800 font-sans">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback } = React;
+
+        // --- SOAL ASLI DARI DOKUMEN ---
+        const questions = [
+            { id: 1, text: "Teknologi yang membuat komputer dan mesin dapat menjalankan tugas-tugas yang umumnya dikerjakan oleh manusia disebut....", options: ["Sistem Operasi", "Kecerdasan Artifisial (KA)", "Pemrograman Visual", "Literasi Digital"], answer: 1 },
+            { id: 2, text: "Perbedaan utama antara KA konvensional dengan KA Generatif adalah….", options: ["KA Generatif hanya bisa digunakan di komputer.", "KA Generatif tidak memerlukan data untuk belajar.", "KA konvensional lebih pintar daripada KA Generatif.", "KA Generatif mampu menciptakan konten baru seperti teks, gambar, dan musik."], answer: 3 },
+            { id: 3, text: "Di bawah ini yang merupakan contoh aplikasi KA Generatif untuk teks adalah….", options: ["Instagram", "Google Maps", "ChatGPT", "Spotify"], answer: 2 },
+            { id: 4, text: "Fenomena di mana KA generatif mengarang informasi yang terdengar meyakinkan padahal salah disebut...", options: ["Halusinasi", "Bias", "Error", "Bug"], answer: 0 },
+            { id: 5, text: "Kecenderungan KA untuk memberikan hasil yang tidak adil karena data pelatihannya tidak beragam disebut...", options: ["Hoaks", "Halusinasi", "Bias", "Plagiarisme"], answer: 2 },
+            { id: 6, text: "Verifikasi terhadap informasi dari KA sangat penting dilakukan karena….", options: ["Karena KA sering lambat memberikan jawaban.", "Karena KA generatif bisa mengalami halusinasi dan memberikan data salah.", "Karena menggunakan KA dilarang di sekolah.", "Agar komputer tidak cepat rusak."], answer: 1 },
+            { id: 7, text: "Dalam etika penggunaan KA, yang dimaksud dengan atribusi adalah….", options: ["Menghapus hasil karya KA agar tidak ketahuan guru.", "Mencantumkan keterangan bahwa karya tersebut dibuat dengan bantuan KA.", "Menyalin seluruh jawaban KA tanpa perubahan.", "Membayar lisensi penggunaan aplikasi KA."], answer: 1 },
+            { id: 8, text: "Keterampilan manusia yang sulit digantikan oleh KA adalah…..", options: ["Menghitung angka yang sangat besar.", "Menyimpan data dalam jumlah jutaan.", "Empati dan kecerdasan emosional.", "Mengetik dengan cepat."], answer: 2 },
+            { id: 9, text: "Risiko penggunaan KA generatif yang berlebihan bagi seorang siswa adalah….", options: ["Mata menjadi lebih sehat.", "Menjadi terlalu pintar secara mendadak.", "Komputer menjadi kehabisan memori.", "Menurunnya kemampuan berpikir kritis dan kemandirian."], answer: 3 },
+            { id: 10, text: "Langkah pertama yang paling tepat jika menemukan hasil KA yang bias atau tidak adil adalah...", options: ["Bersikap kritis dan melaporkannya kepada pengembang jika memungkinkan.", "Langsung menyebarkannya agar viral.", "Berhenti menggunakan internet selamanya.", "Percaya saja karena komputer tidak mungkin salah."], answer: 0 },
+            { id: 11, text: "KA generatif dilatih menggunakan data dalam skala yang sangat besar. Proses ini disebut dengan...", options: ["Pelatihan (Training)", "Instalasi", "Searching", "Copying"], answer: 0 },
+            { id: 12, text: "Yang dimaksud dengan 'Privacy' dalam konteks penggunaan KA adalah….", options: ["Kemampuan KA untuk bekerja tanpa internet.", "Kecepatan KA dalam menjawab pertanyaan.", "Harga langganan aplikasi KA.", "Perlindungan terhadap data pribadi pengguna agar tidak disalahgunakan."], answer: 3 },
+            { id: 13, text: "Contoh tindakan menipu yang melanggar pedoman penggunaan KA yang bertanggung jawab adalah...", options: ["Menggunakan KA untuk merangkum artikel berita.", "Menggunakan KA untuk membuat foto palsu seseorang guna menjatuhkan reputasinya.", "Meminta KA membuatkan jadwal belajar harian.", "Bertanya kepada KA tentang cara memasak nasi goreng."], answer: 1 },
+            { id: 14, text: "Di era KA, pemikiran kritis sangat penting untuk...", options: ["Membantu KA agar lebih cepat berpikir.", "Menghafal semua jawaban yang diberikan KA.", "Membedakan mana informasi yang benar dan mana yang merupakan halusinasi KA.", "Membuat komputer menjadi tahan lama."], answer: 2 },
+            { id: 15, text: "Isu hak cipta pada hasil karya KA generatif masih menjadi perdebatan karena...", options: ["KA tidak bisa menggambar dengan bagus.", "KA tidak perlu membayar pajak.", "Hasil karyanya dibuat oleh mesin berdasarkan data karya manusia lain.", "Aplikasi KA sangat mahal harganya."], answer: 2 },
+            { id: 16, text: "Dampak positif KA di bidang kesehatan adalah….", options: ["Membuat orang malas berolahraga.", "Membantu dokter mendeteksi penyakit melalui analisis gambar medis lebih cepat.", "Menghapus semua rekam medis pasien.", "Menggantikan peran dokter secara total tanpa pengawasan."], answer: 1 },
+            { id: 17, text: "Yang dimaksud dengan 'Model' dalam Kecerdasan Artifisial adalah….", options: ["Orang yang memperagakan pakaian.", "Hasil dari proses pelatihan KA yang sudah bisa mengenali pola.", "Bentuk fisik dari komputer.", "Merk dari aplikasi KA."], answer: 1 },
+            { id: 18, text: "Yang menjadi 'bahan bakar' utama bagi sistem Kecerdasan Artifisial untuk dapat belajar dan berkembang adalah….", options: ["Baterai yang kuat", "Kabel internet yang panjang", "Data dalam jumlah besar", "Layar monitor yang jernih"], answer: 2 },
+            { id: 19, text: "KA Generatif sering digunakan untuk membuat ringkasan teks. Bahaya utama jika kita langsung menggunakan ringkasan tersebut tanpa diperiksa kembali adalah….", options: ["Ringkasan tersebut mungkin terlalu pendek.", "Warna teks ringkasan akan sulit dibaca.", "Ringkasan tersebut akan menghapus file asli.", "KA mungkin melewatkan poin penting atau menambahkan informasi palsu."], answer: 3 },
+            { id: 20, text: "Jika sebuah perusahaan teknologi hanya menggunakan data dari satu negara saja untuk melatih KA pengenal wajah, apa yang kemungkinan besar akan terjadi?", options: ["KA akan menjadi sangat lambat.", "KA akan sulit mengenali wajah orang dari negara atau ras lain (Bias).", "KA akan berhenti bekerja secara otomatis.", "KA akan meminta data dari internet secara acak."], answer: 1 },
+            { id: 21, text: "Peran utama 'Prompt' dalam penggunaan KA Generatif adalah….", options: ["Sebagai sistem pendingin komputer.", "Sebagai tempat penyimpanan data permanen.", "Sebagai perintah atau instruksi yang diberikan pengguna kepada KA.", "Sebagai aplikasi antivirus."], answer: 2 },
+            { id: 22, text: "Ketika KA membuat lagu baru berdasarkan gaya musik seorang musisi terkenal, isu etika yang paling sering muncul adalah...", options: ["Pelanggaran hak cipta dan penggunaan karya tanpa izin.", "Lagu tersebut tidak enak didengar.", "Lagu tersebut terlalu panjang durasinya.", "KA menghabiskan banyak kuota internet."], answer: 0 },
+            { id: 23, text: "Siswa yang malas dan selalu menggunakan KA untuk menjawab semua soal tanpa belajar sendiri akan mengalami...", options: ["Peningkatan nilai rapor secara permanen.", "Kerusakan pada otak secara fisik.", "Kemunduran kemampuan kognitif dan daya analisis.", "Kecanduan bermain game online."], answer: 2 },
+            { id: 24, text: "Salah satu kelebihan manusia dibanding KA dalam hal pekerjaan adalah kemampuan untuk...", options: ["Bekerja 24 jam tanpa henti.", "Melakukan perhitungan matematika tanpa salah sedikitpun.", "Mengingat triliunan data secara instan.", "Mengambil keputusan moral yang rumit berdasarkan hati nurani."], answer: 3 },
+            { id: 25, text: "Istilah 'Generative AI' berasal dari kata 'Generate' yang artinya...", options: ["Menghancurkan", "Mencari di internet", "Menyalin secara persis", "Menghasilkan atau menciptakan"], answer: 3 },
+            { id: 26, text: "Dalam Teachable Machine, terdapat tiga jenis projek utama yang bisa dibuat, yaitu...", options: ["Text Project, Video Project, Game Project", "Word Project, Excel Project, Powerpoint Project", "Scratch Project, Python Project, Java Project", "Image Project, Audio Project, Pose Project"], answer: 3 },
+            { id: 27, text: "Setelah melatih model di Teachable Machine, fungsi bagian 'Preview' adalah...", options: ["Menguji hasil belajar komputer dengan data baru", "Menulis kode pemrograman secara manual", "Mengumpulkan lebih banyak data sampel", "Mengubah nama kelas"], answer: 0 },
+            { id: 28, text: "Berikut ini yang BUKAN langkah utama dalam menggunakan Teachable Machine?", options: ["Melatih model KA (Train)", "Mengekspor model (Export)", "Menulis kode program secara rinci (Coding)", "Mengumpulkan contoh ke dalam kategori (Gather)"], answer: 2 },
+            { id: 29, text: "Kemampuan KA untuk membedakan antara gambar buah apel dan jeruk disebut...", options: ["Pengenalan Pose", "Pengenalan Suara", "Prompt Engineering", "Klasifikasi Gambar"], answer: 3 },
+            { id: 30, text: "Tahap di mana KA mengidentifikasi pola, bentuk, dan warna dari gambar disebut...", options: ["Pelatihan Model", "Prediksi", "Pengumpulan Data", "Ekstraksi Fitur"], answer: 3 },
+            { id: 31, text: "Aplikasi Google Photos dapat mengenali hewan, makanan, dan tempat berkat teknologi...", options: ["Deteksi Amplitudo", "Pengenalan Suara", "Klasifikasi Gambar yang dilatih sebelumnya", "Prompt Engineering"], answer: 2 },
+            { id: 32, text: "Salah satu cara untuk meningkatkan akurasi model klasifikasi adalah...", options: ["Hanya menggunakan satu gambar per kategori", "Menambahkan lebih banyak data pelatihan", "Menghapus semua kelas gambar", "Menggunakan gambar yang buram"], answer: 1 },
+            { id: 33, text: "Mengambil gambar dari berbagai sudut, jarak, dan pencahayaan bertujuan untuk...", options: ["Membuat bingung komputer", "Menghemat kapasitas penyimpanan", "Mengurangi kualitas gambar", "Memvariasikan data pelatihan"], answer: 3 },
+            { id: 34, text: "Jika sebuah model sering salah memprediksi suatu kelas, hal pertama yang sebaiknya dilakukan adalah...", options: ["Menghapus model dan menyerah", "Mengurangi cahaya saat mengambil gambar", "Menambahkan lebih banyak contoh gambar untuk kelas tersebut", "Mengganti komputer dengan yang baru"], answer: 2 },
+            { id: 35, text: "Tindakan yang termasuk dalam 'Membersihkan Dataset' adalah….", options: ["Menambahkan noise ke setiap gambar", "Mengubah layar monitor", "Menghapus seluruh foto yang ada", "Menghapus gambar yang salah kategori atau tidak jelas"], answer: 3 },
+            { id: 36, text: "Kualitas gambar yang baik untuk melatih model KA adalah gambar yang...", options: ["Jelas, fokus, dan objek utamanya terlihat utuh", "Sangat gelap hingga tidak terlihat", "Sepenuhnya tertutup bayangan", "Sangat kecil hingga sulit dilihat"], answer: 0 },
+            { id: 37, text: "Pada tahap pertama pengenalan suara, mikrofon menangkap gelombang suara dan mengubahnya menjadi...", options: ["Teks secara langsung", "Sinyal digital", "Video", "Gambar fisik"], answer: 1 },
+            { id: 38, text: "Gangguan suara-suara lain di sekitar yang dapat mengganggu perintah suara disebut...", options: ["Amplitudo Utama", "Durasi Bunyi", "Background Noise", "Sinyal Analog"], answer: 2 },
+            { id: 39, text: "Orang yang berbeda mungkin mengucapkan kata yang sama dengan aksen atau kecepatan berbeda. Tantangan ini disebut...", options: ["Jarak dari Mikrofon", "Gangguan Visual", "Variasi Pengucapan", "Kata-kata Mirip"], answer: 2 },
+            { id: 40, text: "Kata seperti 'kopi' dan 'topi' bisa membingungkan model. Solusi mengatasinya adalah...", options: ["Memperbesar volume suara", "Melarang orang mengucapkan kata tersebut", "Menggunakan frasa yang lebih berbeda atau sampel tambahan", "Mengganti bahasa secara total"], answer: 2 },
+            { id: 41, text: "Merekam sampel suara dari berbagai jarak sangat penting untuk meningkatkan...", options: ["Robustness (keakuratan model menangani variasi data)", "Kualitas layar monitor", "Konsumsi daya listrik", "Kecepatan internet"], answer: 0 },
+            { id: 42, text: "Teknologi pengenalan pose digunakan oleh KA untuk mengenali...", options: ["Aroma ruangan", "Posisi dan gerakan tubuh manusia", "Nada dasar lagu", "Teks tertulis di kertas"], answer: 1 },
+            { id: 43, text: "Aplikasi olahraga memanfaatkan pengenalan pose untuk...", options: ["Menganalisis postur dan teknik latihan pengguna", "Membaca jadwal olahraga dari kalender", "Mengukur suhu ruangan gym", "Mencari musik olahraga secara otomatis"], answer: 0 },
+            { id: 44, text: "Dalam sistem keamanan, teknologi pengenalan pose dapat digunakan untuk...", options: ["Memutar rekaman suara bahaya palsu", "Menghitung jumlah kendaraan", "Mendeteksi jatuh pada lansia atau perilaku mencurigakan", "Memeriksa ejaan pada laporan polisi"], answer: 2 },
+            { id: 45, text: "Kekhawatiran bahwa teknologi pose dapat mengumpulkan data tubuh yang sangat personal berkaitan dengan pertimbangan etika di bidang...", options: ["Kinerja", "Kecepatan akses", "Antarmuka (Interface)", "Privasi"], answer: 3 },
+            { id: 46, text: "Dalam berinteraksi dengan sistem KA seperti chatbot, segala bentuk perintah atau pertanyaan disebut...", options: ["Hardware", "Output", "Prompt", "Model"], answer: 2 },
+            { id: 47, text: "Keterampilan merancang dan menulis perintah yang efektif untuk mendapatkan hasil optimal dari KA disebut...", options: ["Web Development", "Data Mining", "Prompt Engineering", "Hardware Assembling"], answer: 2 },
+            { id: 48, text: "Kita tidak bisa memberikan prompt yang ambigu atau tidak jelas kepada KA karena….", options: ["Karena aplikasi asisten suara akan terhapus", "Karena layar akan langsung redup", "Karena server internet akan rusak", "Karena KA tidak mengerti maksud tersembunyi seperti manusia"], answer: 3 },
+            { id: 49, text: "Manfaat utama memberikan prompt yang jelas pada sistem KA adalah….", options: ["Mendapatkan uang instan", "Menghasilkan jawaban yang lebih akurat dan menghemat waktu", "Mencetak kertas secara otomatis", "Meningkatkan daya tahan baterai ponsel"], answer: 1 },
+            { id: 50, text: "Mengapa penting memberikan 'Konteks' (Context) saat memberi perintah pada KA?", options: ["Agar jumlah kata menjadi lebih pendek", "Supaya KA menjawab lebih cepat dalam detik", "Agar KA memahami latar belakang dari kebutuhanmu dan menyesuaikan gaya jawaban", "Menghapus chat lama"], answer: 2 }
+        ];
+
+        // ==========================================
+        // GANTI URL INI DENGAN URL WEB APP GOOGLE SCRIPT ANDA NANTI
+        // ==========================================
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1Ecbh1gR8zf2LzySyUCIlZIRvetM9-KkTbSKabdGxfiSINoLasseFsZVMR77-dsq8/exec"; 
+
+        const App = () => {
+            const [step, setStep] = useState(1); 
+            const [student, setStudent] = useState({ nama: "", kelamin: "Laki-laki", kelas: "7.1", token: "" });
+            const [currentQ, setCurrentQ] = useState(0);
+            const [answers, setAnswers] = useState({});
+            const [score, setScore] = useState(0);
+            const [isSubmitting, setIsSubmitting] = useState(false);
+            const [warningCount, setWarningCount] = useState(0);
+
+            // Modal States (Pengganti alert & confirm)
+            const [alertModal, setAlertModal] = useState({ show: false, title: "", message: "", type: "error" });
+            const [confirmModal, setConfirmModal] = useState(false);
+
+            const showAlert = (title, message, type = "error") => setAlertModal({ show: true, title, message, type });
+
+            // --- SISTEM KEAMANAN (ANTI CURANG) ---
+            useEffect(() => {
+                if (step !== 2) return;
+
+                const handleContextMenu = (e) => e.preventDefault();
+                
+                const handleBeforeUnload = (e) => {
+                    e.preventDefault();
+                    e.returnValue = "Anda sedang ujian, jawaban belum terkirim. Yakin ingin keluar?";
+                };
+
+                const handleVisibilityChange = () => {
+                    if (document.hidden) {
+                        setWarningCount(prev => prev + 1);
+                        showAlert(
+                            "PERINGATAN KERAS!", 
+                            "Anda terdeteksi meninggalkan halaman/tab ujian. Aktivitas ini dicatat dan akan mempengaruhi penilaian akhir secara otomatis!", 
+                            "warning"
+                        );
+                    }
+                };
+
+                const handleKeyDown = (e) => {
+                    if (
+                        e.key === "PrintScreen" || 
+                        (e.ctrlKey && e.key === "c") || 
+                        (e.ctrlKey && e.key === "v") || 
+                        e.key === "F12" || 
+                        (e.ctrlKey && e.shiftKey && e.key === "I")
+                    ) {
+                        e.preventDefault();
+                        showAlert("Aksi Dilarang!", "Tindakan pintasan keyboard ini dilarang selama ujian berlangsung!", "error");
+                    }
+                };
+
+                window.addEventListener("contextmenu", handleContextMenu);
+                window.addEventListener("beforeunload", handleBeforeUnload);
+                document.addEventListener("visibilitychange", handleVisibilityChange);
+                window.addEventListener("keydown", handleKeyDown);
+
+                return () => {
+                    window.removeEventListener("contextmenu", handleContextMenu);
+                    window.removeEventListener("beforeunload", handleBeforeUnload);
+                    document.removeEventListener("visibilitychange", handleVisibilityChange);
+                    window.removeEventListener("keydown", handleKeyDown);
+                };
+            }, [step]);
+
+            const handleLogin = (e) => {
+                e.preventDefault();
+                if (student.token !== "KKA1234") {
+                    showAlert("Login Gagal", "Nomor Token Ujian salah! Silakan periksa kembali.");
+                    return;
+                }
+                if (!student.nama.trim()) {
+                    showAlert("Login Gagal", "Nama murid harus diisi lengkap.");
+                    return;
+                }
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().catch(err => {
+                        console.warn("Mode fullscreen tidak diizinkan oleh browser atau iframe:", err);
+                    });
+                }
+                setStep(2);
+            };
+
+            const selectAnswer = (qIndex, optIndex) => {
+                setAnswers(prev => ({ ...prev, [qIndex]: optIndex }));
+            };
+
+            const handlePreSubmit = () => {
+                setConfirmModal(true);
+            };
+
+            const submitExam = async () => {
+                setConfirmModal(false);
+                setIsSubmitting(true);
+                
+                // Menghitung poin murni (benar x 2)
+                let rawScore = 0;
+                questions.forEach((q, idx) => {
+                    if (answers[idx] === q.answer) {
+                        rawScore += 2;
+                    }
+                });
+
+                // Mengurangi nilai: -2 poin per pelanggaran
+                const penalty = warningCount * 2;
+                const finalScore = Math.max(0, rawScore - penalty);
+                
+                setScore(finalScore);
+
+                const payload = {
+                    nama: student.nama,
+                    kelamin: student.kelamin,
+                    kelas: student.kelas,
+                    skor: finalScore,
+                    peringatan: warningCount,
+                    detailJawaban: Object.values(answers).join(',')
+                };
+
+                try {
+                    // Penyesuaian Header agar aman untuk no-cors dan script Google
+                    await fetch(GOOGLE_SCRIPT_URL, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: {
+                            "Content-Type": "text/plain", 
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    setStep(3);
+                    if (document.exitFullscreen && document.fullscreenElement) {
+                        document.exitFullscreen().catch(err => console.warn(err));
+                    }
+                } catch (error) {
+                    showAlert("Koneksi Error", "Terjadi kesalahan koneksi saat mengirim data. Pastikan internet Anda aktif dan tekan tombol kirim lagi.");
+                    console.error(error);
+                } finally {
+                    setIsSubmitting(false);
+                }
+            };
+
+            // RENDER GLOBAL MODALS
+            const renderModals = () => (
+                <>
+                    {/* Modal Alert Umum */}
+                    {alertModal.show && (
+                        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 px-4">
+                            <div className="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full">
+                                <h3 className={`text-lg font-bold mb-2 ${alertModal.type === 'error' ? 'text-red-600' : 'text-orange-500'}`}>
+                                    {alertModal.title}
+                                </h3>
+                                <p className="mb-6 text-gray-700">{alertModal.message}</p>
+                                <div className="flex justify-end">
+                                    <button onClick={() => setAlertModal({ ...alertModal, show: false })} className="px-5 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition">
+                                        Mengerti
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Modal Konfirmasi Pengiriman */}
+                    {confirmModal && (
+                        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 px-4">
+                            <div className="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full">
+                                <h3 className="text-lg font-bold mb-4 text-gray-800">Konfirmasi Pengiriman</h3>
+                                <p className="mb-4 text-gray-600">
+                                    {Object.keys(answers).length < questions.length 
+                                        ? `Anda baru menjawab ${Object.keys(answers).length} dari 50 soal. Yakin ingin mengirim ujian dalam kondisi belum lengkap?`
+                                        : "Apakah Anda yakin telah selesai dan ingin mengirimkan jawaban?"}
+                                </p>
+                                {warningCount > 0 && (
+                                    <p className="mb-6 text-xs text-red-600 font-semibold bg-red-50 p-2 rounded border border-red-200">
+                                        ⚠️ Anda terdeteksi melakukan {warningCount} pelanggaran keluar aplikasi selama ujian. Tindakan ini memotong nilai akhir Anda.
+                                    </p>
+                                )}
+                                <div className="flex justify-end gap-3">
+                                    <button onClick={() => setConfirmModal(false)} className="px-4 py-2 text-gray-600 font-medium hover:bg-gray-100 rounded-lg transition">
+                                        Batal
+                                    </button>
+                                    <button onClick={submitExam} className="px-4 py-2 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition">
+                                        Ya, Kirim
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </>
+            );
+
+            if (step === 1) {
+                return (
+                    <div className="flex items-center justify-center min-h-screen bg-blue-50 p-4">
+                        {renderModals()}
+                        <div className="max-w-md w-full bg-white rounded-xl shadow-lg p-8 border border-gray-100">
+                            <div className="text-center mb-8">
+                                <img src="https://i.ibb.co.com/TxwtMFDD/Screenshot-2024-08-29-125749.png" 
+                                     alt="Logo SMP Negeri 1 Karimun" 
+                                     className="w-24 h-24 mx-auto mb-4 object-contain rounded-full"
+                                     onError={(e) => {
+                                         // Jika link gambar sekolah gagal load, otomatis memakai logo Tut Wuri Handayani
+                                         e.target.src = 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Tut_Wuri_Handayani.svg/240px-Tut_Wuri_Handayani.svg.png';
+                                     }} />
+                                <h1 className="text-xl font-bold text-gray-800">SUMATIF AKHIR SEMESTER GENAP</h1>
+                                <p className="text-sm font-semibold text-gray-600">TAHUN PELAJARAN 2025/2026</p>
+                                <p className="text-sm text-blue-600 font-bold mt-1">SMP NEGERI 1 KARIMUN</p>
+                                <p className="text-xs bg-blue-100 text-blue-800 py-1 px-3 rounded-full inline-block mt-2 font-semibold">
+                                    KODING & KECERDASAN ARTIFISIAL
+                                </p>
+                            </div>
+
+                            <form onSubmit={handleLogin} className="space-y-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap Murid</label>
+                                    <input type="text" required value={student.nama} onChange={(e) => setStudent({...student, nama: e.target.value.toUpperCase()})}
+                                        className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none uppercase" 
+                                        placeholder="Ketik nama lengkap..." />
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Jenis Kelamin</label>
+                                        <select value={student.kelamin} onChange={(e) => setStudent({...student, kelamin: e.target.value})}
+                                            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                                            <option>Laki-laki</option>
+                                            <option>Perempuan</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Kelas</label>
+                                        <select value={student.kelas} onChange={(e) => setStudent({...student, kelas: e.target.value})}
+                                            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                                            {[...Array(8)].map((_, i) => (
+                                                <option key={i} value={`7.${i+1}`}>7.{i+1}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Nomor Token Ujian</label>
+                                    <input type="password" required value={student.token} onChange={(e) => setStudent({...student, token: e.target.value.toUpperCase()})}
+                                        className="w-full px-4 py-2 border border-red-300 rounded-lg focus:ring-2 focus:ring-red-500 outline-none font-mono text-center tracking-widest uppercase" 
+                                        placeholder="******" />
+                                </div>
+                                <button type="submit" 
+                                    className="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition mt-6 flex justify-center items-center gap-2">
+                                    <span>Mulai Ujian</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (step === 2) {
+                const q = questions[currentQ];
+                const answeredCount = Object.keys(answers).length;
+
+                return (
+                    <div className="flex flex-col h-screen bg-gray-50">
+                        {renderModals()}
+                        {/* Header */}
+                        <header className="bg-white border-b px-6 py-4 flex justify-between items-center shadow-sm shrink-0">
+                            <div>
+                                <h1 className="font-bold text-gray-800">UJIAN KODING & KECERDASAN ARTIFISIAL</h1>
+                                <p className="text-sm text-gray-500">{student.nama} - Kelas {student.kelas}</p>
+                            </div>
+                            <div className="flex gap-4 items-center">
+                                <div className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-bold hidden md:block">
+                                    Terjawab: {answeredCount} / 50
+                                </div>
+                                {warningCount > 0 && (
+                                    <div className="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-bold hidden md:block">
+                                        Pelanggaran: {warningCount}
+                                    </div>
+                                )}
+                                <button onClick={handlePreSubmit} disabled={isSubmitting}
+                                    className="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg font-bold shadow-sm transition disabled:opacity-50 flex items-center gap-2">
+                                    {isSubmitting ? "Mengirim..." : "Selesai & Kirim"}
+                                    {!isSubmitting && <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9z"/></svg>}
+                                </button>
+                            </div>
+                        </header>
+
+                        {/* Main Content Area */}
+                        <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
+                            {/* Soal Area */}
+                            <div className="flex-1 overflow-y-auto p-4 md:p-10">
+                                <div className="max-w-3xl mx-auto bg-white rounded-xl shadow-sm border p-6 md:p-8">
+                                    <div className="flex items-start gap-4 mb-8">
+                                        <div className="bg-blue-600 text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg shrink-0">
+                                            {currentQ + 1}
+                                        </div>
+                                        <p className="text-lg md:text-xl text-gray-800 leading-relaxed pt-1">
+                                            {q.text}
+                                        </p>
+                                    </div>
+                                    
+                                    <div className="space-y-3">
+                                        {q.options.map((opt, idx) => {
+                                            const isSelected = answers[currentQ] === idx;
+                                            return (
+                                                <div key={idx} 
+                                                    onClick={() => selectAnswer(currentQ, idx)}
+                                                    className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-center gap-4
+                                                    ${isSelected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-blue-200 hover:bg-gray-50'}`}>
+                                                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0
+                                                        ${isSelected ? 'border-blue-500 bg-blue-500' : 'border-gray-400'}`}>
+                                                        {isSelected && <div className="w-2 h-2 bg-white rounded-full"></div>}
+                                                    </div>
+                                                    <span className={`text-base md:text-lg ${isSelected ? 'text-blue-900 font-medium' : 'text-gray-700'}`}>
+                                                        {opt}
+                                                    </span>
+                                                </div>
+                                            )
+                                        })}
+                                    </div>
+
+                                    {/* Tombol Sebelumnya & Selanjutnya */}
+                                    <div className="flex justify-between mt-12 pt-6 border-t">
+                                        <button 
+                                            onClick={() => setCurrentQ(prev => Math.max(0, prev - 1))}
+                                            disabled={currentQ === 0}
+                                            className="px-4 md:px-6 py-2.5 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center gap-2 text-sm md:text-base">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                                            <span className="hidden md:inline">Sebelumnya</span>
+                                        </button>
+                                        <button 
+                                            onClick={() => setCurrentQ(prev => Math.min(questions.length - 1, prev + 1))}
+                                            disabled={currentQ === questions.length - 1}
+                                            className="px-4 md:px-6 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center gap-2 text-sm md:text-base">
+                                            <span className="hidden md:inline">Selanjutnya</span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Navigasi Panel (Sidebar) */}
+                            <div className="w-full md:w-80 bg-white border-l shadow-sm flex flex-col h-48 md:h-full shrink-0">
+                                <div className="p-3 md:p-4 border-b bg-gray-50 flex justify-between items-center">
+                                    <h2 className="font-bold text-gray-700">Navigasi Soal</h2>
+                                    <span className="md:hidden text-xs font-bold text-blue-600">{answeredCount}/50 Terjawab</span>
+                                </div>
+                                <div className="p-4 overflow-y-auto grid grid-cols-6 md:grid-cols-5 gap-2 content-start">
+                                    {questions.map((_, idx) => {
+                                        const isAnswered = answers[idx] !== undefined;
+                                        const isActive = currentQ === idx;
+                                        
+                                        let btnClass = "w-full aspect-square rounded-md font-semibold text-sm flex items-center justify-center nav-btn border ";
+                                        if (isActive) {
+                                            btnClass += "border-blue-600 ring-2 ring-blue-300 bg-blue-100 text-blue-800";
+                                        } else if (isAnswered) {
+                                            btnClass += "bg-green-500 border-green-600 text-white hover:bg-green-600";
+                                        } else {
+                                            btnClass += "bg-white border-gray-300 text-gray-600 hover:bg-gray-100";
+                                        }
+
+                                        return (
+                                            <button key={idx} onClick={() => setCurrentQ(idx)} className={btnClass}>
+                                                {idx + 1}
+                                            </button>
+                                        )
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (step === 3) {
+                return (
+                    <div className="flex items-center justify-center min-h-screen bg-green-50 p-4">
+                        <div className="max-w-md w-full bg-white rounded-xl shadow-lg p-10 text-center border border-green-100">
+                            <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                            </div>
+                            <h2 className="text-2xl font-bold text-gray-800 mb-2">Jawaban Berhasil Terkirim!</h2>
+                            <p className="text-gray-600 mb-6">Terima kasih, <strong>{student.nama}</strong>. Jawaban ujian Anda telah terekam ke sistem dengan aman.</p>
+                            
+                            <div className="bg-gray-50 rounded-lg p-4 border mb-6 text-left space-y-2">
+                                <div className="flex justify-between text-sm"><span className="text-gray-500">Nama:</span> <span className="font-semibold text-gray-800">{student.nama}</span></div>
+                                <div className="flex justify-between text-sm"><span className="text-gray-500">Kelas:</span> <span className="font-semibold text-gray-800">{student.kelas}</span></div>
+                                <div className="flex justify-between text-sm"><span className="text-gray-500">Total Pelanggaran:</span> <span className="font-semibold text-red-600">{warningCount} Kali</span></div>
+                                <div className="flex justify-between text-sm"><span className="text-gray-500">Status:</span> <span className="font-semibold text-green-600">SELESAI</span></div>
+                            </div>
+
+                            <p className="text-sm text-red-500 mt-6 font-semibold">Anda sudah dapat menutup aplikasi/tab ini.</p>
+                        </div>
+                    </div>
+                );
+            }
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
